@@ -1,5 +1,11 @@
 # memalyze
 
+[![CI](https://github.com/mahaoboy/memalyze/actions/workflows/ci.yml/badge.svg)](https://github.com/mahaoboy/memalyze/actions/workflows/ci.yml)
+[![Latest Release](https://img.shields.io/github/v/release/mahaoboy/memalyze)](https://github.com/mahaoboy/memalyze/releases/latest)
+[![Go Version](https://img.shields.io/github/go-mod/go-version/mahaoboy/memalyze)](go.mod)
+[![License: AGPL-3.0](https://img.shields.io/badge/License-AGPL--3.0-blue.svg)](LICENSE)
+[![MCP Registry](https://img.shields.io/badge/MCP%20Registry-listed-6f42c1)](https://registry.modelcontextprotocol.io/v0/servers?search=memalyze)
+
 **MCP-native, self-hosted memory for AI agents — with the governance an enterprise will actually ask for.**
 
 One static binary. Local embeddings. No cloud, no graph database, no Python stack.
@@ -232,6 +238,26 @@ Latency (S14, cold start fixed): warmup 37.8 s in background, then search **1.14
 `degraded=false`; after five idle minutes a fresh process answers in 1.52 s. If the vector
 path is unavailable, search degrades to keyword in ≤3 s instead of hanging (D-015/D-018).
 
+## Benchmarks
+
+Reproducible with `make bench` (Go micro-benchmarks, no Ollama or network needed). Numbers below
+are from a 4-vCPU Intel Xeon @ 2.00 GHz cloud VM, Go 1.27.1 — full table and method in
+[`docs/benchmarks.md`](docs/benchmarks.md).
+
+| Hot path | Result |
+|---|---|
+| Write-time redaction, typical memory with 5 kinds of PII | **~97 µs** / memory |
+| Redaction scan, memory with no PII | ~25 µs, **0 allocations** |
+| CJK bigram tokenization (FTS5 backfill) | ~7 µs / memory |
+| Cosine similarity, 1024-dim | ~1.7 µs, 0 allocations |
+| Brute-force top-5 over **1k** memories (1024-dim) | **~3.3 ms** |
+| Brute-force top-5 over **10k** memories (1024-dim) | ~173 ms |
+| Static binary (`CGO_ENABLED=0`, `-s -w`) | ~16 MB |
+
+The governance layer adds well under 1 ms per write, so search latency is dominated by the
+local embedding call. The 10k figure is why the README calls brute-force scan "fine under ~10k
+memories": past that point an ANN index is the next step (see Status).
+
 ## How it works
 
 ```
@@ -294,19 +320,18 @@ All through environment variables; defaults work out of the box.
 
 Honest snapshot — this is an early-stage project, not a 1.0.
 
-| Milestone | State |
+| Area | State |
 |---|---|
-| M0 立项与定位 (S1–S4) | ✅ |
-| M1 备料与技术验证 (S5–S8) | ✅ |
-| M2 核心链路 (S9–S14) | ✅ |
-| M3 打磨与文档 (S15–S19) | ✅ S15 governance, S16 Docker, S17 docs, S18 tests+CI, S19 examples |
-| M4 发布 (S20–S23) | 🟡 S20 ✅, S21 ✅ (**v0.2.0 public**), S22 GitHub ✅ / HN·Reddit·V2EX pending, S23 ⬜ |
-| M5 复盘 (S24) | ⬜ needs real users |
-| M5 复盘 (S24) | ⬜ |
+| Core memory loop (redact → dedup → store → embed → search with degradation) | ✅ shipped |
+| Governance: 8 redaction rule families, hash-chained audit, `audit verify`, backups, reports | ✅ shipped (v0.2.0) |
+| Distribution: static binaries ×5 platforms, checksums, `.mcpb` bundles, Docker, systemd, MCP Registry, DSH plugin | ✅ shipped (v0.2.0) |
+| Quality: unit + integration tests, CI on every push, reproducible micro-benchmarks | ✅ |
+| Per-user authentication and audit retention/purge | ⬜ next |
+| ANN index for >10k memories | ⬜ planned |
 
-Known gaps: no per-user auth, no audit retention, the Docker image has not been built in
-CI (no daemon in the dev environment), brute-force vector scan, Chinese-first defaults
-(English works, but the tokenizer is tuned for CJK).
+Known gaps: no per-user auth, no audit retention, the Docker image is not yet built in
+CI, brute-force vector scan, Chinese-first defaults (English works, but the tokenizer is
+tuned for CJK).
 
 ## Docs
 
@@ -318,14 +343,12 @@ CI (no daemon in the dev environment), brute-force vector scan, Chinese-first de
 | [`docs/s16-docker.md`](docs/s16-docker.md) | compose stack, token policy, verification status |
 | [`docs/s16-systemd.md`](docs/s16-systemd.md) | hardened systemd unit, env file, backup/restore |
 | [`docs/s8-retrieval-report.md`](docs/s8-retrieval-report.md) | the 11 retrieval approaches and why this one won |
+| [`docs/benchmarks.md`](docs/benchmarks.md) | reproducible micro-benchmarks: redaction, tokenizer, vector scan, binary size |
 | [`docs/s13-context-injection.md`](docs/s13-context-injection.md) | the prompt contract that makes models search |
 | [`docs/s14-end-to-end.md`](docs/s14-end-to-end.md) | real harness, two sessions, cold-start numbers |
 | [`docs/s21-distribution.md`](docs/s21-distribution.md) | release artifacts, channels, post-release checklist |
-| [`docs/s21-submissions.md`](docs/s21-submissions.md) | copy-paste entries for MCP directories, DSH and ClawHub |
 | [`docs/s25-dsh-plugin.md`](docs/s25-dsh-plugin.md) | DSH plugin design, verification results, known gaps |
 | [`docs/agent-contract.md`](docs/agent-contract.md) | one agent contract rendered into CLAUDE.md, .clinerules, DSH and ClawHub skills |
-| [`docs/s23-feedback-log.md`](docs/s23-feedback-log.md) | live feedback log (currently empty, honestly) |
-| [`docs/s24-review.md`](docs/s24-review.md) | the milestone review template (not yet filled) |
 | [`SECURITY.md`](SECURITY.md) | threat model: what is defended, what is out of scope |
 
 ## Pilot

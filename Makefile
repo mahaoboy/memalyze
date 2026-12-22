@@ -16,6 +16,11 @@ test:
 vet:
 	$(GO) vet ./...
 
+# 进程内热路径微基准（无需 Ollama/网络），结果见 docs/benchmarks.md
+.PHONY: bench
+bench:
+	$(GO) test -run '^$$' -bench . -benchmem ./internal/govern ./internal/search ./internal/embed
+
 fmt:
 	gofmt -l -w .
 
