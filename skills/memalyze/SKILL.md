@@ -1,5 +1,6 @@
 ---
 name: "memalyze"
+version: "0.2.0"
 description: "Persistent, self-hosted memory for agents via memalyze MCP (memory_add / memory_search / memory_delete). Use when the user asks you to remember something, or asks about anything they said, decided, or preferred in an earlier session."
 ---
 

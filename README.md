@@ -115,6 +115,28 @@ cp examples/claude-code/CLAUDE.md ./CLAUDE.md   # makes Claude search before ans
 
 Cline: copy `examples/cline/cline_mcp_settings.json` and `.clinerules`.
 
+Any MCP client that reads a `mcpServers` block (Cursor, Windsurf, ChatWise, ModelScope
+MCP square, ...). Install the binary once with the script above, then point the client at
+it — the server speaks MCP over stdio and stores everything in one SQLite file:
+
+```json
+{
+  "mcpServers": {
+    "memalyze": {
+      "command": "memalyze",
+      "args": [],
+      "env": {
+        "MEMALYZE_DB": "/absolute/path/to/memalyze.db",
+        "MEMALYZE_TENANT": "default"
+      }
+    }
+  }
+}
+```
+
+Set `MEMALYZE_HTTP_ADDR` (e.g. `:8080`) plus `MEMALYZE_HTTP_TOKEN` to serve the same four
+tools over Streamable HTTP instead of stdio.
+
 DeepSeek Harness — one command, no separate binary install (the plugin copies a static
 binary to `~/.memalyze/bin` at boot and registers the agent skill):
 
