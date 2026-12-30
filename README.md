@@ -5,13 +5,14 @@
 [![Go Version](https://img.shields.io/github/go-mod/go-version/mahaoboy/memalyze)](go.mod)
 [![License: AGPL-3.0](https://img.shields.io/badge/License-AGPL--3.0-blue.svg)](LICENSE)
 [![MCP Registry](https://img.shields.io/badge/MCP%20Registry-listed-6f42c1)](https://registry.modelcontextprotocol.io/v0/servers?search=memalyze)
+[![mahaoboy/memalyze MCP server](https://glama.ai/mcp/servers/mahaoboy/memalyze/badges/score.svg)](https://glama.ai/mcp/servers/mahaoboy/memalyze)
 
 **MCP-native, self-hosted memory for AI agents — with the governance an enterprise will actually ask for.**
 
 One static binary. Local embeddings. No cloud, no graph database, no Python stack.
 Redaction happens **before** anything is written; every read is **audited**.
 
-[Website](https://mahaoboy.github.io/memalyze/) · [MCP Registry](https://registry.modelcontextprotocol.io/v0/servers?search=memalyze) · [v0.2.0](https://github.com/mahaoboy/memalyze/releases/tag/v0.2.0)
+[Website](https://mahaoboy.github.io/memalyze/) · [MCP Registry](https://registry.modelcontextprotocol.io/v0/servers?search=memalyze) · [Glama](https://glama.ai/mcp/servers/mahaoboy/memalyze) · [v0.2.0](https://github.com/mahaoboy/memalyze/releases/tag/v0.2.0)
 
 ```bash
 ./memalyze          # MCP over stdio, for Claude Code / Cline / any harness
